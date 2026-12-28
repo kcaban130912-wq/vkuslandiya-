@@ -1,0 +1,415 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Вкусляндия — Мастерская десертов | Калькулятор заказа</title>
+  <!-- Подключаем Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Подключаем шрифт Inter и рукописный шрифт для акцента логотипа -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Marck+Script&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mint: {
+              50: '#F2FAF8',
+              100: '#E0F3EF',
+              200: '#BFE6DF',
+              300: '#98D6CB',
+              400: '#7AC5B8', // Фирменный мятный акцент
+              500: '#5CAD9F',
+              600: '#458F83',
+              700: '#37736A',
+            },
+            cream: {
+              50: '#FDFBF7',
+              100: '#FAF5EC',
+              200: '#F2E9D8',
+            },
+            graphite: {
+              800: '#2D3436',
+              900: '#1E2426',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            script: ['Marck Script', 'cursive'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Плавная прокрутка и базовые настройки для мобильных устройств */
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #FAF5EC;
+      color: #2D3436;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Кастомный ползунок в фирменном мятном цвете */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #E0F3EF;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #7AC5B8;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(45, 52, 54, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #7AC5B8;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(45, 52, 54, 0.22);
+      cursor: pointer;
+    }
+
+    /* Анимация появления модального окна и тоста */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-32 antialiased">
+
+  <!-- Основной контейнер мобильной ширины -->
+  <div class="max-w-lg mx-auto px-4 pt-4">
+
+    <!-- ==================== 1. ШАПКА ==================== -->
+    <header class="bg-white rounded-3xl p-5 shadow-sm border border-mint-100 mb-4">
+      <div class="flex items-center gap-4">
+        <!-- Круглый логотип-бейдж в стиле Вкусляндии -->
+        <div class="w-20 h-20 rounded-full bg-mint-300/60 border-2 border-mint-400 flex flex-col items-center justify-center shrink-0 shadow-inner relative">
+          <div class="w-16 h-16 rounded-full border border-graphite-800/30 flex flex-col items-center justify-center text-center px-1">
+            <span class="text-[7px] uppercase tracking-widest font-semibold text-graphite-800/80 leading-none">Вкусляндия</span>
+            <span class="font-script text-xl text-graphite-900 leading-tight my-0.5">Bakery</span>
+            <span class="text-[6px] uppercase tracking-wider font-medium text-graphite-800/75 leading-none">мастерская</span>
+          </div>
+        </div>
+
+        <div class="flex-1 min-w-0">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-mint-50 text-mint-700 text-xs font-medium mb-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-mint-400"></span>
+            Торты от 2 кг и десерты
+          </div>
+          <h1 class="text-xl font-extrabold text-graphite-900 tracking-tight leading-tight">
+            Вкусляндия
+          </h1>
+          <p class="text-xs text-graphite-800/75 mt-0.5 leading-snug">
+            Мастерская авторских десертов. Соберите торт или набор за 30 секунд.
+          </p>
+        </div>
+      </div>
+
+      <!-- Быстрые кнопки связи -->
+      <div class="grid grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-cream-200">
+        <a id="header-wa-link" href="#" target="_blank" rel="noopener noreferrer"
+           class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl bg-[#25D366]/12 text-[#168A42] font-semibold text-xs hover:bg-[#25D366]/20 active:scale-95 transition">
+          <span>WhatsApp</span>
+        </a>
+        <a id="header-tg-link" href="#" target="_blank" rel="noopener noreferrer"
+           class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl bg-[#2AABEE]/12 text-[#1779B0] font-semibold text-xs hover:bg-[#2AABEE]/20 active:scale-95 transition">
+          <span>Telegram</span>
+        </a>
+        <a id="header-vk-link" href="#" target="_blank" rel="noopener noreferrer"
+           class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl bg-[#0077FF]/12 text-[#005CC5] font-semibold text-xs hover:bg-[#0077FF]/20 active:scale-95 transition">
+          <span>ВКонтакте</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- ==================== 2. ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК ==================== -->
+    <nav class="bg-white/90 p-1.5 rounded-2xl shadow-sm border border-mint-100 grid grid-cols-2 gap-1.5 mb-4 sticky top-2 z-20 backdrop-blur-md">
+      <button type="button" id="tab-btn-cakes" onclick="switchTab('cakes')"
+              class="py-3 px-3 rounded-xl text-sm font-bold transition-all bg-mint-400 text-white shadow-sm">
+        🎂 Торты на заказ
+      </button>
+      <button type="button" id="tab-btn-cups" onclick="switchTab('cups')"
+              class="py-3 px-3 rounded-xl text-sm font-bold transition-all text-graphite-800/75 hover:bg-mint-50 flex items-center justify-center gap-1.5">
+        <span>🍨 В стакане</span>
+        <span id="cups-badge" class="hidden px-1.5 py-0.5 text-[11px] rounded-full bg-mint-400 text-white font-bold">0</span>
+      </button>
+    </nav>
+
+    <!-- ==================== 3. ВКЛАДКА «ТОРТЫ НА ЗАКАЗ» ==================== -->
+    <main id="section-cakes" class="space-y-4">
+
+      <!-- Блок А: Помощник веса по гостям (сворачиваемый) -->
+      <section class="bg-white rounded-3xl border border-mint-200 shadow-sm overflow-hidden">
+        <button type="button" onclick="toggleGuestHelper()"
+                class="w-full p-4 flex items-center justify-between text-left bg-mint-50/70 hover:bg-mint-50 transition">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-2xl bg-mint-400/20 text-mint-700 flex items-center justify-center text-lg shrink-0">🧮</span>
+            <div>
+              <div class="text-sm font-bold text-graphite-900">Не знаете, сколько кг нужно?</div>
+              <div class="text-xs text-graphite-800/70">Рассчитать вес по количеству гостей</div>
+            </div>
+          </div>
+          <span id="helper-arrow" class="text-mint-700 font-bold text-sm px-2 transition-transform duration-200">▼</span>
+        </button>
+
+        <div id="guest-helper-body" class="hidden p-4 pt-3 border-t border-mint-100 space-y-4 bg-white">
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="guests-range" class="text-xs font-semibold text-graphite-800">Количество гостей:</label>
+              <span class="text-base font-extrabold text-mint-700"><span id="guests-count-label">15</span> чел.</span>
+            </div>
+            <input id="guests-range" type="range" min="5" max="100" step="1" value="15" oninput="updateGuestHelper()" />
+            <div class="flex justify-between text-[11px] text-graphite-800/50 mt-1">
+              <span>5 гостей</span>
+              <span>50 гостей</span>
+              <span>100 гостей</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-graphite-800">Плотность начинки и декора:</div>
+            <div class="grid grid-cols-1 gap-2">
+              <button type="button" id="density-light" onclick="setGuestDensity('light')"
+                      class="p-3 rounded-2xl border-2 border-mint-400 bg-mint-50/60 text-left transition">
+                <div class="text-xs font-bold text-graphite-900">Лёгкая (~150 г на человека)</div>
+                <div class="text-[11px] text-graphite-800/70 mt-0.5">Например: «Молочная девочка», ягодные муссы</div>
+              </button>
+              <button type="button" id="density-heavy" onclick="setGuestDensity('heavy')"
+                      class="p-3 rounded-2xl border-2 border-cream-200 bg-cream-50/50 text-left transition">
+                <div class="text-xs font-bold text-graphite-900">Сытная (~200–250 г на человека)</div>
+                <div class="text-[11px] text-graphite-800/70 mt-0.5">Например: «Медовик классический», «Наполеон», «Сникерс»</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-cream-100/80 border border-cream-200 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] text-graphite-800/70">Рекомендуемый вес:</div>
+              <div class="text-base font-extrabold text-graphite-900" id="recommended-weight-text">2.5 кг</div>
+              <div id="recommended-min-note" class="text-[11px] text-mint-700 font-medium hidden"></div>
+            </div>
+            <button type="button" onclick="applyRecommendedWeight()"
+                    class="py-2.5 px-4 rounded-2xl bg-mint-400 hover:bg-mint-500 active:scale-95 text-white text-xs font-bold shadow-sm transition shrink-0">
+              Применить вес
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Блок Б: Форма и количество ярусов -->
+      <section class="bg-white rounded-3xl p-4 shadow-sm border border-mint-100 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-graphite-900">1. Форма и ярусы</h2>
+          <span id="min-weight-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-mint-50 text-mint-700">
+            Мин. вес: 2 кг
+          </span>
+        </div>
+
+        <!-- Выбор формы -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="shape-round" onclick="setShape('round')"
+                  class="py-3 px-2 rounded-2xl border-2 border-mint-400 bg-mint-50 text-graphite-900 font-bold text-xs flex flex-col items-center gap-1 transition">
+            <span class="text-lg">⚪</span>
+            <span>Круглый</span>
+          </button>
+          <button type="button" id="shape-square" onclick="setShape('square')"
+                  class="py-3 px-2 rounded-2xl border-2 border-cream-200 bg-cream-50/40 text-graphite-800 font-bold text-xs flex flex-col items-center gap-1 transition">
+            <span class="text-lg">⬜</span>
+            <span>Квадратный</span>
+          </button>
+          <button type="button" id="shape-3d" onclick="setShape('3d')"
+                  class="py-3 px-2 rounded-2xl border-2 border-cream-200 bg-cream-50/40 text-graphite-800 font-bold text-xs flex flex-col items-center gap-1 transition">
+            <span class="text-lg">🧸</span>
+            <span>3D-торт</span>
+          </button>
+        </div>
+
+        <!-- Выбор ярусов (показывается для круглого и квадратного) -->
+        <div id="tiers-container" class="space-y-2">
+          <div class="text-xs font-semibold text-graphite-800/80">Количество ярусов (влияет на минимальный вес):</div>
+          <div id="tiers-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            <!-- Кнопки ярусов генерируются через JS -->
+          </div>
+        </div>
+
+        <!-- Подсказка для 3D-торта -->
+        <div id="note-3d" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+          <strong>3D-торты принимаем от 3 кг.</strong> Точная стоимость рассчитывается индивидуально после выбора начинки и сложности скульптурного декора.
+        </div>
+      </section>
+
+      <!-- Блок В: Вес торта -->
+      <section class="bg-white rounded-3xl p-4 shadow-sm border border-mint-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-graphite-900">2. Вес торта</h2>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="stepWeight(-0.5)" aria-label="Уменьшить вес"
+                    class="w-9 h-9 rounded-xl bg-mint-50 text-mint-700 font-extrabold text-lg flex items-center justify-center active:scale-90 transition">
+              −
+            </button>
+            <div class="min-w-[74px] text-center py-1.5 px-2.5 rounded-xl bg-mint-400 text-white font-extrabold text-base">
+              <span id="weight-display">2</span> кг
+            </div>
+            <button type="button" onclick="stepWeight(0.5)" aria-label="Увеличить вес"
+                    class="w-9 h-9 rounded-xl bg-mint-50 text-mint-700 font-extrabold text-lg flex items-center justify-center active:scale-90 transition">
+              +
+            </button>
+          </div>
+        </div>
+
+        <input id="weight-slider" type="range" min="2" max="25" step="0.5" value="2" oninput="setWeight(this.value)" />
+
+        <div class="flex justify-between text-[11px] text-graphite-800/60">
+          <span>Минимум для выбора: <strong id="slider-min-label">2 кг</strong></span>
+          <span>Макс: 25 кг</span>
+        </div>
+      </section>
+
+      <!-- Блок Г: Начинка -->
+      <section class="bg-white rounded-3xl p-4 shadow-sm border border-mint-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-graphite-900">3. Выберите начинку</h2>
+          <span class="text-[11px] text-graphite-800/60">Цена за 1 кг</span>
+        </div>
+
+        <div id="fillings-list" class="grid grid-cols-1 gap-2">
+          <!-- Карточки начинок рендерятся через JS -->
+        </div>
+
+        <div class="p-3 rounded-2xl bg-mint-50/70 border border-mint-100 flex items-center justify-between gap-2 text-xs">
+          <span class="text-graphite-800/80">В альбоме ВКонтакте ещё больше авторских начинок и разрезов</span>
+          <a id="vk-album-link" href="https://vk.ru/album-61355016_182220856" target="_blank" rel="noopener noreferrer"
+             class="font-bold text-mint-700 underline shrink-0">
+            Смотреть ВК →
+          </a>
+        </div>
+      </section>
+
+      <!-- Блок Д: Покрытие торта -->
+      <section class="bg-white rounded-3xl p-4 shadow-sm border border-mint-100 space-y-3">
+        <h2 class="text-base font-extrabold text-graphite-900">4. Покрытие торта</h2>
+
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" id="coating-creamcheese" onclick="setCoating('creamcheese')"
+                  class="p-3.5 rounded-2xl border-2 border-mint-400 bg-mint-50/60 flex items-center justify-between text-left transition">
+            <div>
+              <div class="text-sm font-bold text-graphite-900">Кремчиз</div>
+              <div class="text-xs text-graphite-800/70">Нежный сливочно-творожный крем</div>
+            </div>
+            <span class="text-xs font-bold text-mint-700 bg-white px-2.5 py-1 rounded-xl border border-mint-200">В стоимости</span>
+          </button>
+
+          <button type="button" id="coating-ganache" onclick="setCoating('ganache')"
+                  class="p-3.5 rounded-2xl border-2 border-cream-200 bg-cream-50/40 flex items-center justify-between text-left transition">
+            <div>
+              <div class="text-sm font-bold text-graphite-900">Ганаш</div>
+              <div class="text-xs text-graphite-800/70">Плотное шоколадное покрытие для ровных граней</div>
+            </div>
+            <span class="text-xs font-bold text-mint-700 bg-white px-2.5 py-1 rounded-xl border border-cream-200">В стоимости</span>
+          </button>
+
+          <button type="button" id="coating-velour" onclick="setCoating('velour')"
+                  class="p-3.5 rounded-2xl border-2 border-cream-200 bg-cream-50/40 flex items-center justify-between text-left transition">
+            <div>
+              <div class="text-sm font-bold text-graphite-900">Велюр</div>
+              <div class="text-xs text-graphite-800/70">Бархатное шоколадное напыление (~250 ₽/кг)</div>
+            </div>
+            <span id="velour-price-badge" class="text-xs font-bold text-amber-800 bg-amber-100/80 px-2.5 py-1 rounded-xl shrink-0">+500 ₽</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Блок Е: Дополнительный декор -->
+      <section class="bg-white rounded-3xl p-4 shadow-sm border border-mint-100 space-y-3">
+        <div>
+          <h2 class="text-base font-extrabold text-graphite-900">5. Дополнительный декор</h2>
+          <p class="text-xs text-graphite-800/70 mt-0.5">Отметьте, если планируете что-то из списка (оплачивается отдельно):</p>
+        </div>
+
+        <div id="decor-list" class="grid grid-cols-1 gap-2">
+          <!-- Чекбоксы декора рендерятся через JS -->
+        </div>
+
+        <!-- Важная плашка про базовый декор -->
+        <div class="p-3.5 rounded-2xl bg-cream-100 border border-cream-200 text-xs text-graphite-800/85 leading-relaxed">
+          ✨ <strong>Остальной базовый декор уже входит в стоимость и вес торта.</strong> Стоимость выбранного сложного декора и 3D-тортов мастер уточнит при подтверждении заказа.
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== 4. ВКЛАДКА «ДЕСЕРТЫ В СТАКАНЕ» ==================== -->
+    <section id="section-cups" class="hidden space-y-3">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-mint-100">
+        <h2 class="text-base font-extrabold text-graphite-900">Десерты в стакане (трайфлы)</h2>
+        <p class="text-xs text-graphite-800/70 mt-1">
+          Удобный порционный формат. Можно заказать отдельно или добавить к основному торту.
+        </p>
+      </div>
+
+      <div id="cups-list" class="space-y-3">
+        <!-- Карточки десертов в стакане генерируются через JS -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== ЛИПКАЯ НИЖНЯЯ ПАНЕЛЬ (STICKY BOTTOM BAR) ==================== -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-mint-200 shadow-[0_-4px_20px_rgba(45,52,54,0.08)]">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-[11px] font-medium text-graphite-800/70 truncate" id="summary-subtitle">
+          Торт 2 кг • Кремчиз
+        </div>
+        <div class="text-lg font-extrabold text-graphite-900 leading-tight truncate" id="summary-total">
+          3 800 ₽
+        </div>
+      </div>
+      <button type="button" onclick="openOrderModal()"
+              class="py-3.5 px-5 rounded-2xl bg-mint-400 hover:bg-mint-500 active:scale-95 text-white font-bold text-sm shadow-md shadow-mint-400/25 transition shrink-0">
+        Оформить заявку
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 5. МОДАЛЬНОЕ ОКНО ОФОРМЛЕНИЯ ЗАЯВКИ ==================== -->
+  <div id="order-modal" class="hidden fixed inset-0 z-50 bg-graphite-900
