@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Вкусляндия — Мастерская десертов | Калькулятор заказа</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Marck+Script&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mint: {
+              50: '#F2FAF8',
+              100: '#E0F3EF',
+              200: '#BFE6DF',
+              300: '#98D6CB',
+              400: '#7AC5B8',
+              500: '#5CAD9F',
+              600: '#458F83',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            script: ['Marck Script', 'cursive'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { background: #F4F7F6; color: #182220; }
+    input[type="range"] { accent-color: #458F83; }
+  </style>
+</head>
+<body class="min-h-screen py-6 px-4">
+  <div class="max-w-xl mx-auto bg-white rounded-3xl shadow-sm border border-mint-100 overflow-hidden">
+    <div class="bg-mint-50 px-6 py-5 border-b border-mint-100">
+      <div class="font-script text-3xl text-mint-600">Вкусляндия</div>
+      <p class="text-sm text-slate-600 mt-1">Калькулятор торта и десертов (минимум для торта — 2 кг)</p>
+    </div>
+
+    <div class="p-6 space-y-6">
+      <!-- Режим -->
+      <div class="grid grid-cols-2 gap-2 bg-mint-50 p-1 rounded-2xl">
+        <button type="button" id="mode-cake" class="py-2.5 rounded-xl text-sm font-semibold bg-white text-mint-600 shadow-sm">
+          Торт
+        </button>
+        <button type="button" id="mode-cups" class="py-2.5 rounded-xl text-sm font-semibold text-slate-600">
+          Только десерты в стакане
+        </button>
+      </div>
+
+      <div id="cake-section" class="space-y-5">
+        <!-- Гости и вес -->
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <label class="text-sm font-semibold text-slate-800">Вес торта, кг</label>
+            <span id="weight-label" class="text-sm font-bold text-mint-600">2.0 кг</span>
+          </div>
+          <input id="weight-range" type="range" min="2" max="12" step="0.5" value="2" class="w-full" />
+          <div class="grid grid-cols-2 gap-3 mt-3">
+            <label class="text-xs text-slate-600">
+              Гостей
+              <input id="guests-input" type="number" min="1" max="100" value="10" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            </label>
+            <label class="text-xs text-slate-600">
+              Начинка (плотность)
+              <select id="filling-select" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white">
+                <option value="light" data-price="1800">Лёгкая (150 г/гость) — 1 800 ₽/кг</option>
+                <option value="dense" data-price="2100">Плотная (200+ г/гость) — 2 100 ₽/кг</option>
+              </select>
+            </label>
+          </div>
+          <p id="guests-hint" class="text-xs text-slate-500 mt-2"></p>
+        </div>
+
+        <!-- Форма и ярусы -->
+        <div class="grid grid-cols-2 gap-3">
+          <label class="text-xs text-slate-600">
+            Форма
+            <select id="shape-select" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white">
+              <option value="round">Круглый (1–5 ярусов)</option>
+              <option value="square">Квадратный (1–4 яруса)</option>
+              <option value="3d">3D / скульптурный</option>
+            </select>
+          </label>
+          <label class="text-xs text-slate-600">
+            Ярусы
+            <select id="tiers-select" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"></select>
+          </label>
+        </div>
+
+        <!-- Покрытие -->
+        <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 cursor-pointer">
+          <div>
+            <div class="text-sm font-semibold text-slate-800">Покрытие «Велюр»</div>
+            <div class="text-xs text-slate-500">+250 ₽ за каждый кг</div>
+          </div>
+          <input id="velour-checkbox" type="checkbox" class="w-5 h-5 accent-mint-600" />
+        </label>
+
+        <!-- Декор -->
+        <div>
+          <div class="text-sm font-semibold text-slate-800 mb-2">Декор и надбавки</div>
+          <div id="decor-list" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Десерты в стакане -->
+      <div class="p-4 rounded-2xl bg-mint-50/70 border border-mint-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm font-semibold text-slate-800">Десерты в стакане</div>
+            <div class="text-xs text-slate-500">350 ₽ за штуку</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cups-minus" class="w-8 h-8 rounded-lg bg-white border border-slate-200 font-bold">−</button>
+            <span id="cups-count" class="w-6 text-center text-sm font-bold">0</span>
+            <button type="button" id="cups-plus" class="w-8 h-8 rounded-lg bg-white border border-slate-200 font-bold">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Комментарий -->
+      <div>
+        <label class="text-xs text-slate-600 block mb-1">Дата и пожелания</label>
+        <input id="order-comment" type="text" placeholder="Например: 15 мая, надпись «С днём рождения»" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" />
+      </div>
+
+      <!-- Итог -->
+      <div class="p-4 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <div class="text-xs text-slate-300">Ориентировочная стоимость</div>
+          <div id="total-price" class="text-2xl font-extrabold">3 600 ₽</div>
+          <div id="total-note" class="text-[11px] text-mint-200 mt-0.5"></div>
+        </div>
+        <button type="button" id="open-order-btn" class="px-4 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-950 font-semibold text-sm">
+          Оформить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка заявки -->
+  <div id="order-modal" class="hidden fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center p-4 z-50">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Текст заявки</h3>
+        <button type="button" id="close-order-btn" class="text-slate-400 hover:text-slate-700 text-xl leading-none">×</button>
+      </div>
+      <textarea id="order-text-preview" rows="8" readonly class="w-full rounded-2xl border border-slate-200 p-3 text-xs bg-slate-50"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <a id="send-wa-btn" target="_blank" rel="noopener" class="text-center py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">WhatsApp</a>
+        <a id="send-tg-btn" target="_blank" rel="noopener" class="text-center py-2.5 rounded-xl bg-sky-600 text-white text-sm font-semibold">Telegram</a>
+      </div>
+      <button type="button" id="copy-order-btn" class="w-full py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+        Скопировать текст
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-full shadow-lg z-50"></div>
+
+  <script>
+    const CONTACTS = {
+      whatsappPhone: '79000000000',
+      telegramUsername: 'vkuslandiya_shop',
+    };
+
+    const DECOR_ITEMS = [
+      { id: 'berries', label: 'Свежие ягоды', price: 600 },
+      { id: 'flowers', label: 'Живые цветы', price: 800 },
+      { id: 'gold', label: 'Сусальное золото', price: 900 },
+      { id: 'sculpt', label: '3D / скульптурный декор', price: 1200 },
+    ];
+
+    const state = {
+      onlyCupsMode: false,
+      weight: 2,
+      guests: 10,
+      filling: 'light',
+      shape: 'round',
+      tiers: 1,
+      velour: false,
+      selectedDecor: new Set(),
+      cups: 0,
+    };
+
+    const decorListEl = document.getElementById('decor-list');
+    DECOR_ITEMS.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'text-left p-3 rounded-xl border border-slate-200 text-xs transition';
+      btn.innerHTML = `<div class="font-semibold text-slate-800">${item.label}</div><div class="text-slate-500">+${formatPrice(item.price)}</div>`;
+      btn.addEventListener('click', () => {
+        if (state.selectedDecor.has(item.id)) {
+          state.selectedDecor.delete(item.id);
+          btn.classList.remove('border-mint-500', 'bg-mint-50');
+        } else {
+          state.selectedDecor.add(item.id);
+          btn.classList.add('border-mint-500', 'bg-mint-50');
+        }
+        render();
+      });
+      decorListEl.appendChild(btn);
+    });
+
+    function syncTiersOptions() {
+      const tiersSelect = document.getElementById('tiers-select');
+      const maxTiers = state.shape === 'square' ? 4 : state.shape === 'round' ? 5 : 1;
+      if (state.tiers > maxTiers) state.tiers = maxTiers;
+      tiersSelect.innerHTML = '';
+      for (let i = 1; i <= maxTiers; i++) {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = `${i} ${i === 1 ? 'ярус' : i < 5 ? 'яруса' : 'ярусов'}`;
+        if (i === state.tiers) opt.selected = true;
+        tiersSelect.appendChild(opt);
+      }
+    }
+
+    function getCakeBaseTotal() {
+      if (state.onlyCupsMode) return 0;
+      const weight = Math.max(2, Number(state.weight) || 2);
+      const fillingSelect = document.getElementById('filling-select');
+      const basePerKg = Number(fillingSelect.selectedOptions[0].dataset.price);
+      const velourPerKg = state.velour ? 250 : 0;
+      const decorSum = DECOR_ITEMS
+        .filter((d) => state.selectedDecor.has(d.id))
+        .reduce((acc, d) => acc + d.price, 0);
+      const tierSurcharge = state.tiers > 1 ? (state.tiers - 1) * 500 : 0;
+      return weight * (basePerKg + velourPerKg) + decorSum + tierSurcharge;
+    }
+
+    function getCupsTotal() {
+      return state.cups * 350;
+    }
+
+    function render() {
+      const weight = Math.max(2, Number(state.weight) || 2);
+      document.getElementById('weight-label').textContent = `${weight.toFixed(1)} кг`;
+
+      const perGuestKg = state.filling === 'light' ? 0.15 : 0.2;
+      const recommendedKg = Math.max(2, Number((state.guests * perGuestKg).toFixed(1)));
+      document.getElementById('guests-hint').textContent =
+        `Рекомендация на ${state.guests} гостей (${state.filling === 'light' ? '150 г' : '200+ г'}/чел.): от ${recommendedKg} кг.`;
+
+      const cakeTotal = getCakeBaseTotal();
+      const cupsTotal = getCupsTotal();
+      const total = state.onlyCupsMode ? cupsTotal : cakeTotal + cupsTotal;
+
+      document.getElementById('total-price').textContent = formatPrice(total);
+      const hasComplex = state.shape === '3d' || state.selectedDecor.size > 0;
+      document.getElementById('total-note').textContent = hasComplex
+        ? 'Предварительный расчёт (+ уточнение сложного декора)'
+        : 'Предварительный расчёт';
+
+      document.getElementById('cups-count').textContent = String(state.cups);
+      document.getElementById('cake-section').classList.toggle('hidden', state.onlyCupsMode);
+      document.getElementById('mode-cake').className = state.onlyCupsMode
+        ? 'py-2.5 rounded-xl text-sm font-semibold text-slate-600'
+        : 'py-2.5 rounded-xl text-sm font-semibold bg-white text-mint-600 shadow-sm';
+      document.getElementById('mode-cups').className = state.onlyCupsMode
+        ? 'py-2.5 rounded-xl text-sm font-semibold bg-white text-mint-600 shadow-sm'
+        : 'py-2.5 rounded-xl text-sm font-semibold text-slate-600';
+    }
+
+    function buildOrderMessage() {
+      const lines = ['Здравствуйте! Хочу рассчитать заказ в «Вкусляндии»:'];
+      if (!state.onlyCupsMode) {
+        const fillingText = state.filling === 'light' ? 'лёгкая' : 'плотная';
+        lines.push(`• Торт: ${state.weight.toFixed(1)} кг, ${state.shape}, ${state.tiers} ярус(а), начинка — ${fillingText}`);
+        if (state.velour) lines.push('• Покрытие: велюр (+250 ₽/кг)');
+        if (state.selectedDecor.size > 0) {
+          const names = DECOR_ITEMS.filter((d) => state.selectedDecor.has(d.id)).map((d) => d.label);
+          lines.push(`• Декор: ${names.join(', ')}`);
+        }
+      }
+      if (state.cups > 0) {
+        lines.push(`• Десерты в стакане: ${state.cups} шт.`);
+      }
+      const comment = document.getElementById('order-comment').value.trim();
+      if (comment) {
+        lines.push('');
+        lines.push(`Дата и пожелания: ${comment}`);
+      }
+      const total = state.onlyCupsMode ? getCupsTotal() : getCakeBaseTotal() + getCupsTotal();
+      const suffix = (state.shape === '3d' || state.selectedDecor.size > 0)
+        ? ' (+ расчёт сложного декора/3D)'
+        : '';
+      lines.push('');
+      lines.push(`Ориентировочно: ${formatPrice(total)}${suffix}`);
+      return lines.join('\n');
+    }
+
+    function openOrderModal() {
+      const text = buildOrderMessage();
+      document.getElementById('order-text-preview').value = text;
+      const encoded = encodeURIComponent(text);
+      document.getElementById('send-wa-btn').href = `https://wa.me/${CONTACTS.whatsappPhone}?text=${encoded}`;
+      document.getElementById('send-tg-btn').href = `https://t.me/${CONTACTS.telegramUsername}?text=${encoded}`;
+      document.getElementById('order-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeOrderModal() {
+      document.getElementById('order-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function copyOrderText() {
+      const textarea = document.getElementById('order-text-preview');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Текст заказа скопирован!');
+      } catch (err) {
+        showToast('Не удалось скопировать, выделите текст вручную');
+      }
+    }
+
+    function formatPrice(num) {
+      return `${Math.round(num).toLocaleString('ru-RU')} ₽`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    document.getElementById('mode-cake').addEventListener('click', () => { state.onlyCupsMode = false; render(); });
+    document.getElementById('mode-cups').addEventListener('click', () => { state.onlyCupsMode = true; render(); });
+    document.getElementById('weight-range').addEventListener('input', (e) => { state.weight = Number(e.target.value); render(); });
+    document.getElementById('guests-input').addEventListener('input', (e) => { state.guests = Math.max(1, Number(e.target.value) || 1); render(); });
+    document.getElementById('filling-select').addEventListener('change', (e) => { state.filling = e.target.value; render(); });
+    document.getElementById('shape-select').addEventListener('change', (e) => { state.shape = e.target.value; syncTiersOptions(); render(); });
+    document.getElementById('tiers-select').addEventListener('change', (e) => { state.tiers = Number(e.target.value); render(); });
+    document.getElementById('velour-checkbox').addEventListener('change', (e) => { state.velour = e.target.checked; render(); });
+    document.getElementById('cups-minus').addEventListener('click', () => { state.cups = Math.max(0, state.cups - 1); render(); });
+    document.getElementById('cups-plus').addEventListener('click', () => { state.cups += 1; render(); });
+    document.getElementById('open-order-btn').addEventListener('click', openOrderModal);
+    document.getElementById('close-order-btn').addEventListener('click', closeOrderModal);
+    document.getElementById('copy-order-btn').addEventListener('click', copyOrderText);
+
+    syncTiersOptions();
+    render();
+  </script>
+</body>
+</html>
